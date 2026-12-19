@@ -1,0 +1,24 @@
+name: Push Commit
+run-name: Push to ${{ inputs.target }}
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [main, side]
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    env:
+      TARGET: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "push-bot"
+          git config user.email "bot@users.noreply.github.com"
+          echo "$TARGET $(date -u +%T)" >> log.txt
+          git add log.txt
+          git commit -m "Bot commit to $TARGET"
+          git push origin "HEAD:$TARGET"
